@@ -11,17 +11,54 @@
 
 ---
 
-## Beginner Intuition | 新手直觉速懂
+## 1. Beginner Intuition | 新手直觉速懂
 
-How do P&C actuaries (auto/home insurers) price a policy?
-$$\text{Pure Premium} = \underbrace{\mathbb{E}[\text{Frequency}]}_{\text{Poisson GLM with }\log(\text{Exposure})} \times \underbrace{\mathbb{E}[\text{Severity} \mid \text{Claim}>0]}_{\text{Gamma GLM}}$$
-Because both models use a **log link** ($\ln \mu = X\beta$), exponentiating each coefficient gives a crystal-clear **multiplicative rating factor** (`exp(β)`): e.g., `young_driver = 1.65x` means +65% higher expected claim frequency, all else equal!
+How do P&C actuaries (auto/home insurers) calculate the fair **Pure Premium** for a driver?  
+财险精算师（车险/家财险）给一张保单定价，核心拆成**两个独立问题**：
+1. **Frequency (出险频率)**: *How many claims per car-year is this driver expected to have?* → Modeled by a **Poisson GLM** with a `log(exposure)` offset (a half-year policy has half the exposure of a full-year policy!).
+2. **Severity (案均赔款)**: *Given a claim occurs, how expensive is it?* → Modeled by a **Gamma GLM** (strictly positive, right-skewed loss distribution).
+3. **Pure Premium (纯保费)**:
+   $$\text{Pure Premium} = \mathbb{E}[\text{Frequency}] \times \mathbb{E}[\text{Severity} \mid \text{Claim}>0]$$
+   Because both GLMs use a **log link** ($\ln \mu = X\beta$), exponentiating every coefficient gives an intuitive **multiplicative rating factor** (`exp(β)`): e.g., `young_driver = 1.58x` means +58% higher pure premium relative to the base profile!
 
 ---
 
-## Quick Start | 快速开始
+## 2. Step-by-Step Modeling & Execution Walkthrough | 分步建模与运行讲解
+
+1. **Step 1 — Generate or Load Policy Portfolio (准备保单数据)**:  
+   Each `AutoPolicy` records earned exposure ($e_i \in (0, 1]$), rating factors (`young_driver`, `urban_territory`, `sport_vehicle`, `prior_claims`), observed claim count $N_i$, and incurred loss $L_i$.
+2. **Step 2 — Fit Poisson Frequency GLM via IRLS (用 IRLS 迭代求解泊松频率模型)**:  
+   At each iteration, IRLS computes working weights $W_i = \mu_i$ and working response $z_i = (\eta_i - \ln e_i) + (N_i - \mu_i)/\mu_i$, solving $(X^\top W X)\beta = X^\top W z$ until $\|\Delta\beta\|_\infty < 10^{-7}$.
+3. **Step 3 — Fit Conditional Gamma Severity GLM (拟合条件伽马严重度模型)**:  
+   Filter to policies with $N_i > 0$, set target $y_i = L_i / N_i$ with claim-count weights $w_i = N_i$, and run IRLS with constant log-link Gamma working weights.
+4. **Step 4 — Multiply Relativities & Audit Lift (计算乘法费率因子并做十分位检验)**:  
+   Rank all policies by predicted pure premium from lowest to highest, plot the **Lorenz Curve**, compute the **Actuarial Gini Index ($1 - 2 \cdot \text{AUC}$)**, and check **Actual / Expected (A/E)** across all 10 deciles.
+
+---
+
+## 3. Quick Start & Python API | 快速开始与代码调用
 
 ```bash
+# Run 1,200-policy ratemaking pipeline & export warm SVG HTML report
 PYTHONPATH=src python3 -m glm_pricing --policies 1200 --report docs/sample_ratemaking_report.html
+
+# Verify all 6 unit tests
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+```python
+from glm_pricing import generate_synthetic_auto_book, run_ratemaking_pipeline
+
+book = generate_synthetic_auto_book(n_policies=1500, seed=42)
+report = run_ratemaking_pipeline(book)
+print("Gini Index:", report.gini_index)
+print("Pure Premium Relativities:", report.pure_premium_relativities)
+```
+
+---
+
+## 4. Project Structure & Common Pitfalls | 目录结构与新手避坑
+- `src/glm_pricing/engine.py`: Pure-Python Gaussian elimination linear solver, IRLS Poisson/Gamma GLM engine, Lorenz/Gini calculator & decile lift table.
+- `src/glm_pricing/report.py`: Warm editorial HTML & inline SVG Lorenz chart (`docs/sample_ratemaking_report.html`).
+- **Pitfall 1 (Forgetting `log(exposure)` offset)**: Never divide claim counts by exposure and fit Poisson to the rate — Poisson requires integer counts with `offset = log(exposure)` so variance scales properly!
+- **Pitfall 2 (Unweighted Severity GLM)**: If one policy had 2 claims totaling `$6,000`, its average severity `$3,000` must carry weight `w = 2`, not `1`.
