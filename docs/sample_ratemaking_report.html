@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P&amp;C Insurance Frequency-Severity GLM Ratemaking Report</title>
+<style>
+body{margin:0;padding:28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+background:linear-gradient(155deg,#fdfaf5 0%,#fff4e6 55%,#fae8d0 100%);color:#3d2b1f}
+.wrap{max-width:960px;margin:0 auto}.card{background:#fffcf8;border:1px solid #efd8c2;border-radius:16px;
+padding:20px 22px;margin-bottom:18px;box-shadow:0 8px 24px rgba(124,45,18,.06)}
+h1{margin:0 0 6px;color:#7c2d12;font-size:26px}.sub{color:#785a46;font-size:14px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.kpi{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px}
+.kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9a3412}
+.kpi .val{font-size:21px;font-weight:700;color:#431407;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #f2e1d0}
+th{color:#9a3412;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+</style></head><body><div class="wrap">
+<div class="card">
+  <h1>P&amp;C Insurance Frequency-Severity GLM Ratemaking Engine</h1>
+  <p class="sub">Pure-Python IRLS Poisson Frequency + Gamma Severity GLMs, Multiplicative Relativities &amp; Gini Lift · <b>insurance-glm-ratemaking-engine</b></p>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Policies / Exposure</div><div class="val">1,200 / 821.7y</div></div>
+    <div class="kpi"><div class="lbl">Claims / Total Loss</div><div class="val">105 / $290,119</div></div>
+    <div class="kpi"><div class="lbl">Base Pure Premium</div><div class="val">$210.06</div></div>
+    <div class="kpi"><div class="lbl">Actuarial Gini Index</div><div class="val">0.248</div></div>
+  </div>
+</div>
+<div class="card">
+  <h2 style="margin:0 0 10px;font-size:16px;color:#7c2d12">Multiplicative Rating Factor Relativities (exp(β))</h2>
+  <table><thead><tr><th>Rating Factor</th><th>Frequency Relativity</th><th>Severity Relativity</th><th>Pure Premium Relativity</th></tr></thead>
+  <tbody><tr><td><b>young_driver</b></td><td>1.315x</td><td>1.200x</td><td><b>1.578x</b></td></tr>
+<tr><td><b>urban_territory</b></td><td>1.177x</td><td>1.063x</td><td><b>1.251x</b></td></tr>
+<tr><td><b>sport_vehicle</b></td><td>0.729x</td><td>1.513x</td><td><b>1.103x</b></td></tr>
+<tr><td><b>prior_claims</b></td><td>1.797x</td><td>1.133x</td><td><b>2.035x</b></td></tr></tbody></table>
+</div>
+<div class="card"><svg viewBox="0 0 420 260" style="width:100%;max-width:520px;height:auto;display:block;background:#fffdf9;border:1px solid #f0dfd0;border-radius:12px;"><text x="48" y="18" font-size="12" font-weight="700" fill="#7c2d12">Actuarial Lorenz Lift Curve (Gini = 0.248)</text><line x1="48" y1="228" x2="400" y2="28" stroke="#a88b76" stroke-dasharray="4 4"/><polyline fill="none" stroke="#c2410c" stroke-width="2.4" points="48.0,228.0 53.7,223.4 60.5,220.1 66.7,219.0 73.0,217.4 79.0,217.4 84.6,216.1 89.8,209.5 96.1,206.4 102.4,205.3 108.1,203.7 113.8,203.7 119.2,202.9 125.1,199.8 131.4,199.8 137.4,198.6 143.4,198.3 149.6,197.5 155.5,193.6 161.6,189.6 167.5,186.2 173.6,183.4 179.3,182.1 184.9,182.1 190.5,179.3 196.3,172.6 202.3,166.9 207.8,164.4 213.2,162.9 219.4,162.9 225.3,159.4 230.7,154.3 236.4,154.3 241.9,152.1 247.6,150.7 253.2,144.5 259.5,140.5 265.3,140.5 270.8,139.8 276.3,139.8 282.2,135.4 287.4,134.4 293.3,125.6 298.8,122.2 305.0,119.5 310.6,117.8 316.2,115.4 322.0,111.2 328.3,108.8 334.3,97.1 340.6,95.3 346.7,91.5 352.4,89.3 358.6,82.7 364.6,76.5 370.9,74.3 376.8,66.1 382.9,48.3 388.3,45.4 393.6,38.8 400.0,28.0 400.0,28.0"/><text x="48" y="252" font-size="10" fill="#8b6b58">0% Exposure</text><text x="400" y="252" text-anchor="end" font-size="10" fill="#8b6b58">100% Exposure</text></svg></div>
+<div class="card">
+  <h2 style="margin:0 0 10px;font-size:16px;color:#7c2d12">Decile Lift Table (Actual vs Expected Pure Premium)</h2>
+  <table><thead><tr><th>Decile</th><th>Exposure</th><th>Predicted Pure Prem</th><th>Actual Pure Prem</th><th>A/E Ratio</th></tr></thead>
+  <tbody><tr><td>Decile 1</td><td>85.4</td><td>$210.16</td><td>$202.72</td><td>0.96x</td></tr>
+<tr><td>Decile 2</td><td>80.9</td><td>$210.16</td><td>$236.16</td><td>1.12x</td></tr>
+<tr><td>Decile 3</td><td>84.8</td><td>$213.70</td><td>$158.73</td><td>0.74x</td></tr>
+<tr><td>Decile 4</td><td>81.5</td><td>$250.89</td><td>$255.54</td><td>1.02x</td></tr>
+<tr><td>Decile 5</td><td>81.4</td><td>$262.94</td><td>$354.58</td><td>1.35x</td></tr>
+<tr><td>Decile 6</td><td>79.8</td><td>$272.97</td><td>$342.61</td><td>1.25x</td></tr>
+<tr><td>Decile 7</td><td>78.8</td><td>$329.16</td><td>$274.38</td><td>0.83x</td></tr>
+<tr><td>Decile 8</td><td>81.8</td><td>$420.35</td><td>$298.76</td><td>0.71x</td></tr>
+<tr><td>Decile 9</td><td>84.7</td><td>$486.99</td><td>$552.89</td><td>1.14x</td></tr>
+<tr><td>Decile 10</td><td>82.6</td><td>$875.52</td><td>$851.27</td><td>0.97x</td></tr></tbody></table>
+</div></div></body></html>

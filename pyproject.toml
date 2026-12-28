@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insurance-glm-ratemaking-engine"
+version = "0.1.0"
+description = "Zero-dependency P&C Insurance Frequency-Severity GLM Ratemaking Engine: pure-Python IRLS Poisson & Gamma GLMs, multiplicative relativities, Actuarial Gini/Lorenz lift curve & warm SVG reports."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng (TurkeyKai)"}]
+dependencies = []
+
+[project.scripts]
+glm-ratemaking = "glm_pricing.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
