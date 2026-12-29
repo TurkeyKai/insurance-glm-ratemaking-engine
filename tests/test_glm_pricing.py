@@ -58,6 +58,15 @@ class TestInsuranceGLMRatemaking(unittest.TestCase):
             self.assertIn("<svg", html)
             self.assertIn("Gini", html)
 
+    def test_gini_bounds_and_overall_ae_balance(self) -> None:
+        book = generate_synthetic_auto_book(n_policies=1200, seed=13)
+        rep = run_ratemaking_pipeline(book)
+        self.assertTrue(0.0 < rep.gini_index < 1.0)
+        tot_actual = sum(row.actual_pure_prem for row in rep.lift_table)
+        tot_pred = sum(row.predicted_pure_prem for row in rep.lift_table)
+        ae_ratio = tot_actual / max(tot_pred, 1e-9)
+        self.assertTrue(0.85 <= ae_ratio <= 1.15)
+
 
 if __name__ == "__main__":
     unittest.main()
