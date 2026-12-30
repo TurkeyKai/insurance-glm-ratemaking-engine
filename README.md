@@ -42,23 +42,36 @@ How do P&C actuaries (auto/home insurers) calculate the fair **Pure Premium** fo
 # Run 1,200-policy ratemaking pipeline & export warm SVG HTML report
 PYTHONPATH=src python3 -m glm_pricing --policies 1200 --report docs/sample_ratemaking_report.html
 
-# Verify all 6 unit tests
+# Generate FCAS Rate Filing & Relativity Memo via local LM Studio (offline fallback if server is stopped)
+PYTHONPATH=src python3 -m glm_pricing --policies 1200 --lm-studio --lm-studio-url http://localhost:1234/v1 --model local-model
+
+# Verify all 10 unit tests
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 ```python
-from glm_pricing import generate_synthetic_auto_book, run_ratemaking_pipeline
+from glm_pricing import generate_rate_filing_memo, generate_synthetic_auto_book, run_ratemaking_pipeline
 
 book = generate_synthetic_auto_book(n_policies=1500, seed=42)
 report = run_ratemaking_pipeline(book)
 print("Gini Index:", report.gini_index)
 print("Pure Premium Relativities:", report.pure_premium_relativities)
+memo = generate_rate_filing_memo(report, base_url="http://localhost:1234/v1")
+print(memo.summary_markdown)
 ```
 
 ---
 
-## 4. Project Structure & Common Pitfalls | 目录结构与新手避坑
+## 4. Local LM Studio AI Copilot (100% Privacy-First) | 本地 LM Studio 费率报备副驾驶
+
+- Pass `--lm-studio` (optional `--lm-studio-url`, `--model`) to send anonymized GLM relativities, Gini index, and decile A/E ratios to your local **LM Studio** server (`http://localhost:1234/v1`) via Python's stdlib `urllib.request` — zero external SDKs, zero policyholder PII leaving your laptop.
+- If LM Studio is not running, the engine gracefully falls back to a deterministic actuarial rate-filing memorandum so CI and batch pricing pipelines never break.
+
+---
+
+## 5. Project Structure & Common Pitfalls | 目录结构与新手避坑
 - `src/glm_pricing/engine.py`: Pure-Python Gaussian elimination linear solver, IRLS Poisson/Gamma GLM engine, Lorenz/Gini calculator & decile lift table.
+- `src/glm_pricing/lm_studio.py`: Zero-dependency LM Studio FCAS Rate Filing & Relativity Memo Copilot with deterministic offline fallback.
 - `src/glm_pricing/report.py`: Warm editorial HTML & inline SVG Lorenz chart (`docs/sample_ratemaking_report.html`).
 - **Pitfall 1 (Forgetting `log(exposure)` offset)**: Never divide claim counts by exposure and fit Poisson to the rate — Poisson requires integer counts with `offset = log(exposure)` so variance scales properly!
 - **Pitfall 2 (Unweighted Severity GLM)**: If one policy had 2 claims totaling `$6,000`, its average severity `$3,000` must carry weight `w = 2`, not `1`.
