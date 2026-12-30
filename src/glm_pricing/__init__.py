@@ -10,6 +10,7 @@ from .engine import (
     generate_synthetic_auto_book,
     run_ratemaking_pipeline,
 )
+from .lm_studio import RateFilingMemo, build_rate_filing_prompt, generate_rate_filing_memo
 from .report import render_ratemaking_report_html
 
 __all__ = [
@@ -18,8 +19,11 @@ __all__ = [
     "GLMFit",
     "DecileLiftRow",
     "RatemakingReport",
+    "RateFilingMemo",
     "fit_log_link_glm_irls",
     "generate_synthetic_auto_book",
     "run_ratemaking_pipeline",
+    "build_rate_filing_prompt",
+    "generate_rate_filing_memo",
     "render_ratemaking_report_html",
 ]
